@@ -4,7 +4,7 @@ import Loader from "../components/Loader"
 
 /**
  * PrivateRoute — Protege rutas por autenticación y rol
- * @param {string} requiredRole - "admin" | "coach" | "user" (opcional)
+ * @param {string|string[]} requiredRole - "admin" | "coach" | "user" (opcional). Puede ser un arreglo de roles permitidos.
  */
 function PrivateRoute({ children, requiredRole }) {
   const { user, loading, getRole } = useAuth()
@@ -13,9 +13,10 @@ function PrivateRoute({ children, requiredRole }) {
 
   if (!user) return <Navigate to="/login" replace />
 
-  if (requiredRole && getRole() !== requiredRole) {
-    // Redirige al dashboard correcto si el rol no coincide
-    const role = getRole()
+  const role = getRole()
+  const allowedRoles = Array.isArray(requiredRole) ? requiredRole : requiredRole ? [requiredRole] : null
+
+  if (allowedRoles && !allowedRoles.includes(role)) {
     if (role === "admin")  return <Navigate to="/admin/dashboard"  replace />
     if (role === "coach")  return <Navigate to="/coach/dashboard"  replace />
     if (role === "user")   return <Navigate to="/user/dashboard"   replace />

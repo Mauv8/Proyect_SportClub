@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { useAuth } from "../context/AuthContext"
 import {
   LayoutDashboard, Users, Calendar, Dumbbell,
-  DoorOpen, BookOpen, Award, LogOut, ChevronDown, User
+  DoorOpen, BookOpen, LogOut, ChevronDown, User, Link2, ClipboardList
 } from "lucide-react"
 
 /**
@@ -11,24 +11,26 @@ import {
  */
 const menuByRole = {
   admin: [
-    { icon: <LayoutDashboard size={20} />, label: "Dashboard",    to: "/admin/dashboard" },
+    { icon: <LayoutDashboard size={20} />, label: "Dashboard",     to: "/admin/dashboard" },
     { icon: <Users size={20} />,           label: "Usuarios",      to: "/admin/usuarios" },
     { icon: <Dumbbell size={20} />,        label: "Deportes",      to: "/admin/deportes" },
     { icon: <DoorOpen size={20} />,        label: "Salas",         to: "/admin/salas" },
+    { icon: <Link2 size={20} />,           label: "Asignaciones",  to: "/admin/asignaciones" },
     { icon: <Calendar size={20} />,        label: "Horarios",      to: "/admin/horarios" },
-    { icon: <BookOpen size={20} />,        label: "Reservas",      to: "/admin/reservas" },
+    { icon: <ClipboardList size={20} />,   label: "Reservas",      to: "/admin/reservas" },
+    { icon: <User size={20} />,            label: "Mi Perfil",     to: "/admin/perfil" },
   ],
   coach: [
-    { icon: <LayoutDashboard size={20} />, label: "Dashboard",    to: "/coach/dashboard" },
-    { icon: <Calendar size={20} />,        label: "Mis Horarios",  to: "/coach/horarios" },
-    { icon: <Users size={20} />,           label: "Mis Alumnos",   to: "/coach/alumnos" },
-    { icon: <BookOpen size={20} />,        label: "Reservas",      to: "/coach/reservas" },
+    { icon: <LayoutDashboard size={20} />, label: "Dashboard",     to: "/coach/dashboard" },
+    { icon: <BookOpen size={20} />,        label: "Mis Clases",    to: "/coach/mis-clases" },
+    { icon: <Calendar size={20} />,        label: "Mi Horario",    to: "/coach/mi-horario" },
+    { icon: <User size={20} />,            label: "Mi Perfil",     to: "/coach/perfil" },
   ],
   user: [
-    { icon: <LayoutDashboard size={20} />, label: "Dashboard",    to: "/user/dashboard" },
-    { icon: <Dumbbell size={20} />,        label: "Deportes",      to: "/user/deportes" },
-    { icon: <Calendar size={20} />,        label: "Horarios",      to: "/user/horarios" },
-    { icon: <BookOpen size={20} />,        label: "Mis Reservas",  to: "/user/reservas" },
+    { icon: <LayoutDashboard size={20} />, label: "Dashboard",       to: "/user/dashboard" },
+    { icon: <Dumbbell size={20} />,        label: "Clases Disponibles", to: "/user/clases" },
+    { icon: <BookOpen size={20} />,        label: "Mis Reservas",    to: "/user/reservas" },
+    { icon: <User size={20} />,            label: "Mi Perfil",       to: "/user/perfil" },
   ],
 }
 
@@ -62,10 +64,7 @@ function Sidebar({ currentPath }) {
     navigate("/login")
   }
 
-  // Inicial del nombre del usuario para el avatar
-  const initials = user?.name
-    ? user.name.split(" ").map(n => n[0]).join("").toUpperCase().slice(0, 2)
-    : "SC"
+  const displayName = user?.full_name || user?.name || "Usuario"
 
   return (
     <div className={theme}>
@@ -87,15 +86,23 @@ function Sidebar({ currentPath }) {
               onClick={() => setDropdownOpen(!dropdownOpen)}
             >
               <User size={16} />
-              {user?.name || "Usuario"}
+              {displayName}
               <ChevronDown size={14} />
             </button>
 
             <div className={`profile-dropdown-menu ${dropdownOpen ? "active" : ""}`}>
               <div className="dropdown-header">
-                <div className="dropdown-name">{user?.name || "Usuario"}</div>
+                <div className="dropdown-name">{displayName}</div>
                 <div className="dropdown-email">{user?.email || ""}</div>
               </div>
+              <Link
+                to={`/${role}/perfil`}
+                className="dropdown-item"
+                onClick={() => setDropdownOpen(false)}
+              >
+                <User size={16} />
+                Mi Perfil
+              </Link>
               <button className="dropdown-item logout" onClick={handleLogout}>
                 <LogOut size={16} />
                 Cerrar Sesión

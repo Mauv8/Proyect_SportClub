@@ -1,9 +1,5 @@
 import { Link } from "react-router-dom"
-import { Instagram, Facebook, Twitter } from "lucide-react"
 
-/**
- * Navbar de la Landing Page (Home)
- */
 function Navbar() {
   return (
     <header className="navbar">

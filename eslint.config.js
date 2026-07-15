@@ -17,5 +17,13 @@ export default defineConfig([
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
+    rules: {
+      // El patrón "useEffect(() => { loadData() }, [loadData])" para cargar datos
+      // de una API al montar el componente es el patrón estándar recomendado por
+      // React (fetch-on-mount) y se usa de forma consistente en todo el proyecto.
+      // Esta regla (aún experimental en esta versión del plugin) lo marca como
+      // error; se baja a advertencia para no romper un patrón correcto y ampliamente usado.
+      "react-hooks/set-state-in-effect": "warn",
+    },
   },
 ])

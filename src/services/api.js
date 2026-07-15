@@ -1,7 +1,11 @@
 import axios from "axios"
 
+// La URL base se toma de la variable de entorno VITE_API_URL (ver .env.example).
+// En desarrollo local por defecto usa http://localhost:3000/api.
+const baseURL = import.meta.env.VITE_API_URL || "http://localhost:3000/api"
+
 const api = axios.create({
-  baseURL: "http://localhost:3000/api",
+  baseURL,
   headers: { "Content-Type": "application/json" },
 })
 
@@ -14,9 +18,17 @@ api.interceptors.request.use((config) => {
   return config
 })
 
-// Interceptor de respuesta: manejo global de errores 401
+// Interceptor de respuesta: manejo global de errores 401 + desenvuelve el
+// formato estándar del backend { ok, message, data } para que los servicios
+// trabajen directamente con el "data" real (confirmado en utils/api-response.js
+// del backend: toda respuesta exitosa llega como { ok: true, message, data }).
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (response?.data && typeof response.data === "object" && "ok" in response.data && "data" in response.data) {
+      response.data = response.data.data
+    }
+    return response
+  },
   (error) => {
     if (error.response?.status === 401) {
       localStorage.removeItem("sc_token")

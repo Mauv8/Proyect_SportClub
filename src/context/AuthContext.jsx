@@ -7,7 +7,6 @@ export function AuthProvider({ children }) {
   const [token, setToken] = useState(null)
   const [loading, setLoading] = useState(true)
 
-  // Restaurar sesión desde localStorage al montar
   useEffect(() => {
     const savedToken = localStorage.getItem("sc_token")
     const savedUser  = localStorage.getItem("sc_user")
@@ -25,6 +24,12 @@ export function AuthProvider({ children }) {
     localStorage.setItem("sc_user", JSON.stringify(userData))
   }
 
+  // Permite refrescar los datos del usuario en sesión (ej: tras editar Mi Perfil)
+  const updateUserData = (userData) => {
+    setUser(userData)
+    localStorage.setItem("sc_user", JSON.stringify(userData))
+  }
+
   const logout = () => {
     setUser(null)
     setToken(null)
@@ -32,20 +37,19 @@ export function AuthProvider({ children }) {
     localStorage.removeItem("sc_user")
   }
 
-  // Extrae el rol del usuario (viene en userData.role o userData.Role)
   const getRole = () => {
     if (!user) return null
     return (user.role || user.Role || "").toLowerCase()
   }
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, logout, getRole }}>
+    <AuthContext.Provider value={{ user, token, loading, login, logout, getRole, updateUserData }}>
       {children}
     </AuthContext.Provider>
   )
 }
 
-// Hook personalizado
+// eslint-disable-next-line react-refresh/only-export-components -- patrón estándar Context + hook en un mismo archivo
 export function useAuth() {
   const ctx = useContext(AuthContext)
   if (!ctx) throw new Error("useAuth debe usarse dentro de AuthProvider")

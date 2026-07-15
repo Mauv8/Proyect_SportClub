@@ -1,13 +1,13 @@
 import { Link } from "react-router-dom"
-import Navbar from "../../components/Navbar"
+import Navbar from "../components/Navbar"
 import {
   Cpu, Award, Calendar,
   CheckCircle2, XCircle,
   Target, Eye,
   Mail, Phone, MapPin,
-  Instagram, Facebook, Twitter,
   ArrowRight
 } from "lucide-react"
+import { FaInstagram, FaFacebookF, FaXTwitter } from "react-icons/fa6"
 
 function Home() {
   const handleContactSubmit = (e) => {
@@ -82,7 +82,6 @@ function Home() {
             <h2 className="section-title">Planes Disponibles</h2>
           </div>
           <div className="planes-grid">
-            {/* Básico */}
             <article className="plan-card">
               <div className="plan-header">
                 <h3>Plan Básico</h3>
@@ -99,10 +98,9 @@ function Home() {
                 <li className="disabled"><XCircle size={18} /> Evaluación con Coach personal</li>
                 <li className="disabled"><XCircle size={18} /> Acceso ilimitado a instalaciones</li>
               </ul>
-              <Link to="/login" className="btn-plan">Elegir Plan</Link>
+              <Link to="/register" className="btn-plan">Elegir Plan</Link>
             </article>
 
-            {/* Premium (Popular) */}
             <article className="plan-card popular">
               <div className="plan-header">
                 <h3>Plan Premium</h3>
@@ -119,10 +117,9 @@ function Home() {
                 <li><CheckCircle2 size={18} /> Evaluación mensual con Coach</li>
                 <li><CheckCircle2 size={18} /> Beneficios tecnológicos exclusivos</li>
               </ul>
-              <Link to="/login" className="btn-plan">Elegir Plan</Link>
+              <Link to="/register" className="btn-plan">Elegir Plan</Link>
             </article>
 
-            {/* Familiar */}
             <article className="plan-card">
               <div className="plan-header">
                 <h3>Plan Familiar</h3>
@@ -139,7 +136,7 @@ function Home() {
                 <li><CheckCircle2 size={18} /> 10% Descuento en SportClub Café</li>
                 <li><CheckCircle2 size={18} /> Estacionamiento gratuito preferente</li>
               </ul>
-              <Link to="/login" className="btn-plan">Elegir Plan</Link>
+              <Link to="/register" className="btn-plan">Elegir Plan</Link>
             </article>
           </div>
         </section>
@@ -263,9 +260,9 @@ function Home() {
                 tecnología y guía profesional.
               </p>
               <div className="social-links">
-                <a href="#" className="social-icon"><Instagram size={20} /></a>
-                <a href="#" className="social-icon"><Facebook size={20} /></a>
-                <a href="#" className="social-icon"><Twitter size={20} /></a>
+                <a href="#" className="social-icon"><FaInstagram size={18} /></a>
+                <a href="#" className="social-icon"><FaFacebookF size={18} /></a>
+                <a href="#" className="social-icon"><FaXTwitter size={18} /></a>
               </div>
             </div>
             <div className="footer-nav-col">
@@ -282,6 +279,7 @@ function Home() {
               <h5>Acceso</h5>
               <ul className="footer-nav-links">
                 <li><Link to="/login">Login</Link></li>
+                <li><Link to="/register">Crear cuenta</Link></li>
               </ul>
             </div>
           </div>

@@ -1,16 +1,62 @@
-# React + Vite
+# SportClub — Frontend (React SPA)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicación SPA construida con React + Vite que consume la API REST de [backend-sportclub](https://github.com/JavierAhumadaCortes/backend-sportclub) para la gestión de un club deportivo: usuarios, deportes, salas, horarios, coaches y reservas.
 
-Currently, two official plugins are available:
+Proyecto desarrollado para la Evaluación Sumativa 3 — Programación Front End (INACAP).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Stack
 
-## React Compiler
+- React 19 + Vite 8
+- React Router 7 (rutas protegidas por rol)
+- React-Bootstrap + Bootstrap 5 (UI, modales)
+- SweetAlert2 (confirmaciones, éxito, error)
+- Axios (consumo de API)
+- lucide-react / react-icons (iconografía)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Roles y flujos
 
-## Expanding the ESLint configuration
+| Rol | Flujos |
+|-----|--------|
+| Administrador | Gestión de Usuarios, Deportes, Salas, Asignaciones (Deporte+Sala+Coach), Horarios, Reservas (solo lectura) |
+| Coach | Mis Clases, Mi Horario |
+| Usuario | Clases Disponibles, Crear/Cancelar Reserva, Mis Reservas |
+| Todos | Login, Registro, Mi Perfil, Cambio de Contraseña |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Configuración local
+
+```bash
+npm install
+cp .env.example .env
+# Edita .env y define VITE_API_URL apuntando a tu backend (por defecto http://localhost:3000/api)
+npm run dev
+```
+
+## Build de producción
+
+```bash
+npm run build   # genera dist/
+npm run preview # sirve el build localmente para probarlo
+```
+
+## Variables de entorno
+
+| Variable | Descripción | Default |
+|----------|-------------|---------|
+| `VITE_API_URL` | URL base de la API backend | `http://localhost:3000/api` |
+
+## Estructura relevante
+
+```
+src/
+  components/     Componentes reutilizables (Sidebar, CrudManager, Loader, Navbar)
+  context/        AuthContext (sesión, rol, token)
+  layouts/        Layouts por rol (Admin/Coach/User)
+  pages/          Páginas por rol + páginas públicas (Home, Login, Register, Profile)
+  routes/         Definición de rutas y PrivateRoute
+  services/       Clientes de la API (uno por recurso del backend)
+  utils/          Helpers (SweetAlert2, manejo de errores)
+```
+
+## Despliegue
+
+Ver guía paso a paso de despliegue en AWS (Nginx + proxy al backend) entregada junto con este proyecto.

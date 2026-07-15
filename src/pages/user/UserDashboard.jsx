@@ -1,12 +1,44 @@
+import { useEffect, useState, useCallback } from "react"
 import { useAuth } from "../../context/AuthContext"
-import {
-  User, BookOpen, Calendar, Clock,
-  Dumbbell, CheckCircle2, Star
-} from "lucide-react"
+import { User, BookOpen, Calendar, Dumbbell, CheckCircle2, Star } from "lucide-react"
+import { getAvailableClasses } from "../../services/memberService"
+import { getMyReservations } from "../../services/reservationsService"
+import { showError, extractErrorMessage } from "../../utils/alerts"
 
 function UserDashboard() {
   const { user } = useAuth()
-  const nombre = user?.name || "Socio"
+  const nombre = user?.full_name || user?.name || "Socio"
+
+  const [classes, setClasses] = useState([])
+  const [reservations, setReservations] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  const loadData = useCallback(async () => {
+    setLoading(true)
+    try {
+      const normalize = (raw, key) => (Array.isArray(raw) ? raw : raw?.[key] || raw?.data || [])
+      const [classesData, reservationsData] = await Promise.all([
+        getAvailableClasses().catch(() => []),
+        getMyReservations().catch(() => []),
+      ])
+      setClasses(normalize(classesData, "classes"))
+      setReservations(normalize(reservationsData, "reservations"))
+    } catch (err) {
+      showError("No se pudo cargar tu panel", extractErrorMessage(err))
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    loadData()
+  }, [loadData])
+
+  const activeReservations = reservations.filter(
+    (r) => !["cancelled", "cancelada", "cancelado"].includes((r.status || "").toLowerCase())
+  )
+
+  const getSportName = (c) => c.sport?.name || c.sport_name || "Clase"
 
   return (
     <>
@@ -14,36 +46,36 @@ function UserDashboard() {
       <div className="welcome-banner">
         <div className="welcome-text">
           <h2>¡Hola, {nombre}! 💪</h2>
-          <p>Revisa tus reservas, horarios y clases disponibles</p>
+          <p>Revisa tus reservas y clases disponibles</p>
         </div>
         <div className="welcome-stats-pill">
           <Star size={16} />
-          Plan Premium Activo
+          Socio SportClub
         </div>
       </div>
 
-      {/* ── MÉTRICAS ── */}
+      {/* ── MÉTRICAS (datos reales) ── */}
       <div className="db-grid-3">
         <div className="metric-card">
           <div className="metric-info">
-            <h4>Mis Reservas</h4>
-            <div className="metric-value">3</div>
+            <h4>Mis Reservas Activas</h4>
+            <div className="metric-value">{loading ? "…" : activeReservations.length}</div>
           </div>
           <div className="metric-icon"><BookOpen size={26} /></div>
         </div>
         <div className="metric-card">
           <div className="metric-info">
-            <h4>Clases Esta Semana</h4>
-            <div className="metric-value">5</div>
+            <h4>Clases Disponibles</h4>
+            <div className="metric-value">{loading ? "…" : classes.length}</div>
           </div>
           <div className="metric-icon"><Calendar size={26} /></div>
         </div>
         <div className="metric-card">
           <div className="metric-info">
-            <h4>Horas Entrenadas</h4>
-            <div className="metric-value">12</div>
+            <h4>Reservas Totales</h4>
+            <div className="metric-value">{loading ? "…" : reservations.length}</div>
           </div>
-          <div className="metric-icon"><Clock size={26} /></div>
+          <div className="metric-icon"><Dumbbell size={26} /></div>
         </div>
       </div>
 
@@ -61,15 +93,11 @@ function UserDashboard() {
               <div className="profile-avatar-active"></div>
             </div>
             <h3>{nombre}</h3>
-            <p className="profile-role">Socio Premium</p>
+            <p className="profile-role">Socio</p>
             <div className="profile-meta-list">
               <div className="profile-meta-item">
                 <span className="meta-label">Email</span>
-                <span className="meta-value">{user?.email || "usuario1@demo.cl"}</span>
-              </div>
-              <div className="profile-meta-item">
-                <span className="meta-label">Plan</span>
-                <span className="meta-value">Premium</span>
+                <span className="meta-value">{user?.email}</span>
               </div>
               <div className="profile-meta-item">
                 <span className="meta-label">Estado</span>
@@ -88,34 +116,22 @@ function UserDashboard() {
               <thead>
                 <tr>
                   <th>Clase</th>
-                  <th>Día</th>
-                  <th>Hora</th>
-                  <th>Coach</th>
                   <th>Estado</th>
                 </tr>
               </thead>
               <tbody>
-                <tr>
-                  <td>CrossFit</td>
-                  <td>Lunes</td>
-                  <td>08:00</td>
-                  <td>Coach Demo</td>
-                  <td><span className="badge success">Confirmada</span></td>
-                </tr>
-                <tr>
-                  <td>Yoga</td>
-                  <td>Martes</td>
-                  <td>10:00</td>
-                  <td>Coach Demo</td>
-                  <td><span className="badge success">Confirmada</span></td>
-                </tr>
-                <tr>
-                  <td>HIIT</td>
-                  <td>Viernes</td>
-                  <td>09:00</td>
-                  <td>Coach Demo</td>
-                  <td><span className="badge success">Confirmada</span></td>
-                </tr>
+                {loading && (
+                  <tr><td colSpan={2} style={{ color: "var(--text-muted)" }}>Cargando...</td></tr>
+                )}
+                {!loading && activeReservations.length === 0 && (
+                  <tr><td colSpan={2} style={{ color: "var(--text-muted)" }}>Aún no tienes reservas activas.</td></tr>
+                )}
+                {!loading && activeReservations.slice(0, 6).map((r) => (
+                  <tr key={r.id}>
+                    <td>{r.classSchedule?.sportRoom?.sport?.name || `Reserva #${r.id}`}</td>
+                    <td><span className="badge success">{r.status || "activa"}</span></td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
@@ -127,24 +143,24 @@ function UserDashboard() {
         <h3 className="db-card-title">
           <Dumbbell size={20} /> Clases Disponibles
         </h3>
-        <div className="classes-deck">
-          {[
-            { name: "CrossFit", desc: "Entrenamiento de alta intensidad para todos los niveles." },
-            { name: "Yoga",     desc: "Flexibilidad y equilibrio mental para tu bienestar." },
-            { name: "Funcional", desc: "Movimientos naturales que mejoran tu calidad de vida." },
-            { name: "HIIT",     desc: "Intervalos de alta intensidad, máximos resultados." },
-          ].map((clase) => (
-            <div className="class-mini-card" key={clase.name}>
-              <div className="class-mini-header">
-                <div className="class-mini-icon"><Dumbbell size={18} /></div>
-                <span className="badge success"><CheckCircle2 size={12} /> Disponible</span>
+        {loading ? (
+          <p style={{ color: "var(--text-muted)" }}>Cargando...</p>
+        ) : classes.length === 0 ? (
+          <p style={{ color: "var(--text-muted)" }}>No hay clases disponibles por el momento.</p>
+        ) : (
+          <div className="classes-deck">
+            {classes.slice(0, 6).map((c) => (
+              <div className="class-mini-card" key={c.id}>
+                <div className="class-mini-header">
+                  <div className="class-mini-icon"><Dumbbell size={18} /></div>
+                  <span className="badge success"><CheckCircle2 size={12} /> Disponible</span>
+                </div>
+                <h4>{getSportName(c)}</h4>
+                <p>Revisa el detalle y reserva en "Clases Disponibles".</p>
               </div>
-              <h4>{clase.name}</h4>
-              <p>{clase.desc}</p>
-              <button className="btn-class-action">Reservar</button>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </>
   )

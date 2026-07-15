@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { Mail, Lock, LogIn, Award, Shield, AlertCircle } from "lucide-react"
+import { Mail, Lock, LogIn, AlertCircle } from "lucide-react"
 import { useAuth } from "../context/AuthContext"
 import { loginUser } from "../services/authService"
 
@@ -52,28 +52,10 @@ function Login() {
         setFeedback({ type: "error", msg: data.message || "Credenciales incorrectas" })
       }
     } catch (err) {
-      setFeedback({ type: "error", msg: "Error de conexión. Verifica que el servidor esté activo." })
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  // Acceso rápido para pruebas
-  const quickLogin = async (email) => {
-    setForm({ email, password: "12345678" })
-    setFeedback({ type: "info", msg: `Iniciando como ${email}...` })
-    setLoading(true)
-    try {
-      const data = await loginUser({ email, password: "12345678" })
-      if (data.token) {
-        login(data.user || data, data.token)
-        const role = (data.user?.role || data.role || "user").toLowerCase()
-        navigate(`/${role}/dashboard`, { replace: true })
-      } else {
-        setFeedback({ type: "error", msg: data.message || "No se pudo conectar" })
-      }
-    } catch {
-      setFeedback({ type: "error", msg: "Backend no disponible (usa localhost:3000)" })
+      setFeedback({
+        type: "error",
+        msg: err?.response?.data?.message || "Error de conexión. Verifica que el servidor esté activo.",
+      })
     } finally {
       setLoading(false)
     }
@@ -154,29 +136,10 @@ function Login() {
 
           {/* Links auxiliares */}
           <div className="auth-links">
-            <Link to="/" className="auth-link">¿Olvidaste tu contraseña?</Link>
-            <Link to="/" className="auth-link">Crear cuenta</Link>
+            <Link to="/" className="auth-link">Volver al inicio</Link>
+            <Link to="/register" className="auth-link">Crear cuenta</Link>
           </div>
         </form>
-
-        {/* ── ACCESOS RÁPIDOS ── */}
-        <div className="auth-divider">Accesos Rápidos de Revisión</div>
-        <div className="quick-access-wrapper">
-          <button
-            className="quick-access-btn coach"
-            onClick={() => quickLogin("coach1@demo.cl")}
-            disabled={loading}
-          >
-            <Award size={16} /> Coach
-          </button>
-          <button
-            className="quick-access-btn admin"
-            onClick={() => quickLogin("admin1@demo.cl")}
-            disabled={loading}
-          >
-            <Shield size={16} /> Administrador
-          </button>
-        </div>
       </article>
     </div>
   )
